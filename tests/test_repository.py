@@ -80,7 +80,7 @@ def test_markdown_links_resolve():
 def test_task_template_is_a_valid_task_once_filled():
     from awf import tasks
     text = (ROOT / "docs" / "tasks" / "TEMPLATE.md").read_text().replace(
-        "<full 40-character commit the task runs at>", "a" * 40)
+        "<full commit ID the task runs at (40 or 64 hex)>", "a" * 40)
     assert tasks.parse_task(text).outputs == ("out/junit.xml",)
 
 

@@ -5,8 +5,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-# GitHub merge-queue branches: gh-readonly-queue/<base>/pr-<number>-<head sha>
-_QUEUE_REF = re.compile(r"^(?:refs/heads/)?gh-readonly-queue/(?P<base>.+)/pr-(?P<pr>\d+)-(?P<sha>[0-9a-f]{40})$")
+# GitHub merge-queue branches: gh-readonly-queue/<base>/pr-<number>-<head sha> (SHA-1 or SHA-256)
+_QUEUE_REF = re.compile(r"^(?:refs/heads/)?gh-readonly-queue/(?P<base>.+)/pr-(?P<pr>\d+)-(?P<sha>[0-9a-f]{64}|[0-9a-f]{40})$")
 
 
 @dataclass(frozen=True)

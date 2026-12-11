@@ -7,7 +7,7 @@
   "required": ["awf_record", "type", "head_sha", "status"],
   "additionalProperties": false,
   "$defs": {
-    "sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$", "description": "Full commit ID: 40 hex (SHA-1 repos) or 64 hex (SHA-256 repos)"},
     "tier": {"enum": ["R0", "R1", "R2", "R3"]},
     "finding": {
       "type": "object",

@@ -21,7 +21,7 @@ def test_parse_valid():
 
 
 @pytest.mark.parametrize("over, msg", [
-    ({"sha": "main"}, "40-character"),
+    ({"sha": "main"}, "40 or 64"),
     ({"commands": []}, "commands"),
     ({"commands": ["  "]}, "commands"),
     ({"outputs": ["../etc/passwd"]}, "relative"),

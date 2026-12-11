@@ -12,7 +12,7 @@ this path and the same full SHA.
 
 ```awf-task
 {
-  "sha": "<full 40-character commit the task runs at>",
+  "sha": "<full commit ID the task runs at (40 or 64 hex)>",
   "goal": "One sentence: what this run establishes",
   "commands": [
     "mkdir -p out",

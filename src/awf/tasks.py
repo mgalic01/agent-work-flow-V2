@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 _TASK = re.compile(r"```awf-task[ \t]*\r?\n(.*?)\r?\n```", re.DOTALL)
-_SHA = re.compile(r"^[0-9a-f]{40}$")
+_SHA = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")  # SHA-1 or SHA-256 repositories
 MAX_TIMEOUT = 240
 MAX_OUTPUT_BYTES = 200 * 1024 * 1024
 
@@ -60,7 +60,7 @@ def parse_task(text: str) -> Task:
         raise TaskError(f"unknown fields: {sorted(unknown)}")
     sha = str(d.get("sha", ""))
     if not _SHA.match(sha):
-        raise TaskError("sha must be a full 40-character commit")
+        raise TaskError("sha must be a full commit ID (40 or 64 hex characters)")
     commands = d.get("commands")
     if not isinstance(commands, list) or not commands or not all(isinstance(c, str) and c.strip() for c in commands):
         raise TaskError("commands must be a non-empty list of strings")
