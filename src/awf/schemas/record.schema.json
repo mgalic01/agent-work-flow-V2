@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mgalic01/agent-work-flow-V2/schemas/record.schema.json",
+  "title": "awf evidence record",
+  "description": "One machine-readable record of evidence or authority, posted inside an ```awf-record fenced block. Authority comes from the authenticated poster, never from any field in here.",
+  "type": "object",
+  "required": ["awf_record", "type", "head_sha", "status"],
+  "additionalProperties": false,
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "tier": {"enum": ["R0", "R1", "R2", "R3"]},
+    "finding": {
+      "type": "object",
+      "required": ["id", "severity", "title", "disposition"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^F-[0-9]{3,}$"},
+        "severity": {"enum": ["blocking", "major", "minor", "info"]},
+        "title": {"type": "string", "minLength": 1, "maxLength": 300},
+        "disposition": {"enum": ["open", "fixed", "refuted", "accepted_risk", "unresolved"]},
+        "file": {"type": "string"},
+        "evidence": {"type": "string"}
+      }
+    }
+  },
+  "properties": {
+    "awf_record": {"const": 1},
+    "type": {"enum": ["design_critique", "review", "red_team", "owner_authorization", "exception", "release_authorization", "task_report"]},
+    "head_sha": {"$ref": "#/$defs/sha"},
+    "base_sha": {"$ref": "#/$defs/sha"},
+    "reviewer_role": {"type": "string", "description": "Informational only. Authority comes from the poster's login in policy."},
+    "status": {"enum": ["completed", "declined", "timed_out", "rate_limited", "failed"]},
+    "verdict": {"enum": ["pass", "changes_required", "incomplete"]},
+    "risk_class": {"$ref": "#/$defs/tier"},
+    "scope": {"type": "array", "items": {"enum": ["technical", "specification", "security", "design", "product"]}, "uniqueItems": true},
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "blocking_findings": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "commands": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "next_action": {"type": "string"},
+    "independent_first_pass": {"type": "boolean", "description": "True when written before reading other reviewers' verdicts."},
+    "waive": {"type": "string", "pattern": "^(check|record):[a-z0-9_.-]+$"},
+    "risk": {"type": "string", "minLength": 1},
+    "missing_evidence": {"type": "string", "minLength": 1},
+    "compensating_control": {"type": "string", "minLength": 1},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "version": {"type": "string", "minLength": 1},
+    "commit_sha": {"$ref": "#/$defs/sha"},
+    "risk_summary": {"type": "string", "minLength": 1},
+    "rollback_plan": {"type": "string", "minLength": 1},
+    "observation_window_minutes": {"type": "integer", "minimum": 1},
+    "task_file": {"type": "string"},
+    "artifacts": {"type": "array", "items": {"type": "object", "required": ["name", "sha256"], "properties": {"name": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "completed"}, "type": {"enum": ["design_critique", "review", "red_team", "owner_authorization", "task_report"]}}},
+      "then": {"required": ["verdict"]}
+    },
+    {
+      "if": {"properties": {"type": {"const": "exception"}}},
+      "then": {"required": ["waive", "risk", "missing_evidence", "compensating_control", "expires_at"]}
+    },
+    {
+      "if": {"properties": {"type": {"const": "release_authorization"}}},
+      "then": {"required": ["version", "commit_sha", "risk_summary", "rollback_plan", "observation_window_minutes"]}
+    },
+    {
+      "if": {"properties": {"type": {"enum": ["review", "red_team"]}, "status": {"const": "completed"}}},
+      "then": {"required": ["scope"]}
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Rules, the tools that enforce them, and automation need the owner's review.
+/docs/CONSTITUTION.md  @mgalic01
+/policy/               @mgalic01
+/.github/              @mgalic01
+/src/awf/gate.py       @mgalic01
+/src/awf/policy.py     @mgalic01
+/src/awf/schemas/      @mgalic01

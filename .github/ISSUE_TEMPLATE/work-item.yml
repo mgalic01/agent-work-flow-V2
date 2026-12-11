@@ -1,0 +1,48 @@
+name: Work item (intake)
+description: Step 01. A bounded unit of work with acceptance criteria and a proposed risk tier.
+title: "[work] "
+labels: ["awf-state:REQUESTED"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Intended outcome
+      description: What should be true when this is done, and for whom.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Testable statements. Technical, specification and product questions separately if they differ.
+    validations:
+      required: true
+  - type: textarea
+    id: exclusions
+    attributes:
+      label: Explicitly out of scope
+    validations:
+      required: true
+  - type: textarea
+    id: systems
+    attributes:
+      label: Affected systems, dependencies and expected failure modes
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Proposed risk tier
+      description: The writer proposes; policy and an independent reviewer may raise it. Ambiguous means higher.
+      options:
+        - "R0 Trivial: non-semantic copy or formatting"
+        - "R1 Low: isolated refactor or routine fix"
+        - "R2 Significant: feature, behavior change, integration, architecture"
+        - "R3 Critical: security, access, money, destructive migration, safety, production control"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence plan
+      description: Which checks, reviews and (for R3) adversarial tests will show this works.

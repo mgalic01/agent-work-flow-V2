@@ -1,0 +1,35 @@
+name: Release request
+description: Step 12. Ask for a release. The release_authorization record is posted on this issue.
+title: "[release] v"
+labels: ["release"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version (without the leading v)
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Full commit SHA of the tag
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Release risk summary (migrations, access changes, data)
+    validations:
+      required: true
+  - type: textarea
+    id: rollback
+    attributes:
+      label: Rollback plan and failure thresholds
+    validations:
+      required: true
+  - type: input
+    id: window
+    attributes:
+      label: Observation window (minutes)
+    validations:
+      required: true

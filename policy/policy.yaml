@@ -1,0 +1,148 @@
+# Active operating policy (layer 2 of 4: constitution, policy, current state, archive).
+#
+# The gate always reads this file from the TARGET BASE commit, never from the PR head,
+# so a PR that weakens this policy is judged by the policy currently in force.
+# Changing this file is at least R2 (see protected_paths) and needs owner authorization
+# when it lowers any requirement (constitution rule C7).
+
+version: 1
+
+# ---------------------------------------------------------------------------
+# Actors. Authority comes from the authenticated GitHub login, never from a role
+# field someone writes into a record. Vendors are interchangeable: map any bot,
+# app or human login to roles here.
+#
+# principal: logins that share a principal are ONE actor for independence. Two
+# interfaces to the same agent (e.g. a cloud and a desktop instance of the same
+# product) must share a principal, so one cannot review the other's work.
+# ---------------------------------------------------------------------------
+actors:
+  owners: [mgalic01]
+  members: {}
+  # Example (uncomment and adapt):
+  #   reviewer-bot-a[bot]:
+  #     principal: vendor-a
+  #     roles: [independent_reviewer, design_critic]
+  #   reviewer-bot-b[bot]:
+  #     principal: vendor-b
+  #     roles: [independent_reviewer, red_team]
+  #   task-runner[bot]:
+  #     principal: runner
+  #     roles: [task_runner]
+
+roles:
+  - product_owner
+  - architect
+  - design_critic
+  - implementation_agent
+  - independent_reviewer
+  - red_team
+  - task_runner
+  - policy_controller
+  - authorized_merger
+  - releaser
+
+# ---------------------------------------------------------------------------
+# Risk tiers and the minimum evidence each requires at the exact PR head.
+#   checks:  CI check names that must have concluded "success" on the head SHA.
+#   records: review-record types that must exist, completed, with verdict "pass",
+#            from an eligible independent actor, at the exact head SHA.
+#   review_scope: scopes the independent review must cover.
+#   require_current_base: reviews must name the current target base SHA too.
+# ---------------------------------------------------------------------------
+tiers:
+  R0:
+    name: Trivial
+    checks: [awf-fast]
+    records: []
+    review_scope: []
+    require_current_base: false
+  R1:
+    name: Low
+    checks: [awf-fast]
+    records: [review]
+    review_scope: [technical]
+    require_current_base: false
+  R2:
+    name: Significant
+    checks: [awf-fast, awf-full]
+    records: [design_critique, review]
+    review_scope: [technical, specification]
+    require_current_base: false
+  R3:
+    name: Critical
+    checks: [awf-fast, awf-full, awf-deep]
+    records: [design_critique, review, red_team, owner_authorization]
+    review_scope: [technical, specification, security]
+    require_current_base: true
+
+# A PR with no proposed tier is treated as this tier ("ambiguous defaults upward").
+default_tier: R2
+
+# Which role may produce each record type.
+record_roles:
+  design_critique: [design_critic]
+  review: [independent_reviewer]
+  red_team: [red_team]
+  owner_authorization: [product_owner]
+  exception: [product_owner]
+  release_authorization: [product_owner, releaser]
+  task_report: [task_runner]
+
+# Touching a protected path raises the tier to at least the given minimum.
+# Small diffs here are never trivial (tests, workflow, policy, permissions, schemas).
+protected_paths:
+  - {pattern: "docs/CONSTITUTION.md", min_tier: R3}
+  - {pattern: "policy/**", min_tier: R2}
+  - {pattern: ".github/**", min_tier: R2}
+  - {pattern: "schemas/**", min_tier: R2}
+  - {pattern: "src/awf/gate.py", min_tier: R3}
+  - {pattern: "src/awf/policy.py", min_tier: R3}
+  - {pattern: "tests/**", min_tier: R1}
+  - {pattern: "**/*.lock", min_tier: R1}
+  - {pattern: "pyproject.toml", min_tier: R1}
+
+# Any change to policy that LOWERS a requirement also needs an owner_authorization
+# record, whatever tier the PR is.
+weakening_requires_owner: true
+
+# ---------------------------------------------------------------------------
+# Exceptions. The owner may waive a named requirement for one head SHA, with an
+# expiry. These can never be waived.
+# ---------------------------------------------------------------------------
+non_waivable:
+  - independence        # reviewer distinct from author
+  - exact_head          # evidence must name the current head
+  - constitution        # anything in docs/CONSTITUTION.md
+  - owner_authorization # an owner record cannot be waived by an exception
+max_exception_days: 7
+
+# ---------------------------------------------------------------------------
+# Claims: expiring coordination leases, not approval.
+# ---------------------------------------------------------------------------
+claims:
+  default_hours: 24
+  max_hours: 24
+
+# ---------------------------------------------------------------------------
+# Merge: "queue" uses GitHub's merge queue (tests the integrated candidate);
+# "strict" requires the branch to be up to date with the target base instead
+# (for repos where the merge queue is unavailable).
+# ---------------------------------------------------------------------------
+merge:
+  mode: strict
+  base_branch: main
+
+# ---------------------------------------------------------------------------
+# Release is a separate lifecycle with separate authority.
+# ---------------------------------------------------------------------------
+release:
+  require_record: release_authorization
+  required_fields: [version, commit_sha, risk_summary, rollback_plan, observation_window_minutes]
+  # Replace with the project's real commands. Empty = the step reports "not configured"
+  # and fails closed; it never pretends to have built or deployed anything.
+  build_command: ""
+  deploy_staging_command: ""
+  deploy_production_command: ""
+  rollback_command: ""
+  health_check_command: ""

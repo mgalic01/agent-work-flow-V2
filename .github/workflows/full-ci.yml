@@ -1,0 +1,36 @@
+# Full lane (awf-full): complete suite with coverage and a dependency audit.
+# Required from R2 and always run on the integrated merge-queue candidate.
+name: full-ci
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+    types: [checks_requested]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: full-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  awf-full:
+    name: awf-full
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests scripts
+      - name: Full suite with coverage (fails under 85%)
+        run: pytest -q --cov --cov-report=term
+      - name: Dependency audit
+        run: |
+          pip freeze --exclude-editable > "$RUNNER_TEMP/requirements.txt"
+          pip-audit --strict --no-deps -r "$RUNNER_TEMP/requirements.txt"
